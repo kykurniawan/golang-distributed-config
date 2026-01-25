@@ -1,0 +1,40 @@
+services:
+  controller:
+    build:
+      context: ./controller
+    container_name: controller
+    ports:
+      - "8080:8080"
+    volumes:
+      - controller-data:/app/data
+    environment:
+      - TZ=Asia/Jakarta
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./worker
+    container_name: worker
+    ports:
+      - "8081:8081"
+    environment:
+      - TZ=Asia/Jakarta
+    depends_on:
+      - controller
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: ./agent
+    container_name: agent
+    environment:
+      - CONTROLLER_URL=http://controller:8080
+      - WORKER_URL=http://worker:8081
+      - TZ=Asia/Jakarta
+    depends_on:
+      - controller
+      - worker
+    restart: unless-stopped
+
+volumes:
+  controller-data:
