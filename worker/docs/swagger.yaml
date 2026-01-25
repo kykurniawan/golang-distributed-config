@@ -1,0 +1,73 @@
+basePath: /
+definitions:
+  internal_handler.ConfigRequest:
+    properties:
+      url:
+        type: string
+    type: object
+host: localhost:8081
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: Worker service for distributed configuration system. Receives configuration
+    updates and proxies HTTP requests.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Distributed Config Worker API
+  version: "1.0"
+paths:
+  /config:
+    post:
+      consumes:
+      - application/json
+      description: Updates the worker's target URL configuration. The worker will
+        proxy requests to this URL.
+      parameters:
+      - description: Configuration to update
+        in: body
+        name: config
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.ConfigRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Returns status:ok
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request - invalid JSON or missing URL field
+          schema:
+            type: string
+      summary: Update Worker Configuration
+      tags:
+      - Worker
+  /hit:
+    get:
+      description: Proxies an HTTP GET request to the configured target URL. Returns
+        503 if worker is not configured.
+      produces:
+      - '*/*'
+      responses:
+        "200":
+          description: Proxied response from target URL
+          schema:
+            type: string
+        "502":
+          description: Bad Gateway - failed to reach target URL
+          schema:
+            type: string
+        "503":
+          description: Service Unavailable - worker not configured
+          schema:
+            type: string
+      summary: Proxy HTTP Request
+      tags:
+      - Worker
+swagger: "2.0"

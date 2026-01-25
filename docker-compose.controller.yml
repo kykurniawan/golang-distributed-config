@@ -1,0 +1,21 @@
+services:
+  controller:
+    build:
+      context: ./controller
+    container_name: controller
+    ports:
+      - "8080:8080"
+    volumes:
+      - controller-data:/app/data
+    environment:
+      - TZ=Asia/Jakarta
+    networks:
+      - app-network
+    restart: unless-stopped
+
+volumes:
+  controller-data:
+
+networks:
+  app-network:
+    external: true

@@ -1,16 +1,4 @@
 services:
-  controller:
-    build:
-      context: ./controller
-    container_name: controller
-    ports:
-      - "8080:8080"
-    volumes:
-      - controller-data:/app/data
-    environment:
-      - TZ=Asia/Jakarta
-    restart: unless-stopped
-
   worker:
     build:
       context: ./worker
@@ -19,8 +7,8 @@ services:
       - "8081:8081"
     environment:
       - TZ=Asia/Jakarta
-    depends_on:
-      - controller
+    networks:
+      - app-network
     restart: unless-stopped
 
   agent:
@@ -31,10 +19,12 @@ services:
       - CONTROLLER_URL=http://controller:8080
       - WORKER_URL=http://worker:8081
       - TZ=Asia/Jakarta
+    networks:
+      - app-network
     depends_on:
-      - controller
       - worker
     restart: unless-stopped
 
-volumes:
-  controller-data:
+networks:
+  app-network:
+    external: true
