@@ -1,6 +1,11 @@
 basePath: /
 definitions:
-  handler.ConfigRequest:
+  controller_internal_handler.ConfigRequest:
+    properties:
+      url:
+        type: string
+    type: object
+  worker_internal_handler.ConfigRequest:
     properties:
       url:
         type: string
@@ -38,39 +43,64 @@ paths:
           description: Internal Server Error
           schema:
             type: string
+      security:
+      - BearerAuth: []
       summary: Get Configuration
       tags:
       - Configuration
     post:
       consumes:
       - application/json
-      description: Updates the configuration with a new URL.
+      description: Updates the worker's target URL configuration. The worker will
+        proxy requests to this URL.
       parameters:
       - description: Configuration to update
         in: body
         name: config
         required: true
         schema:
-          $ref: '#/definitions/handler.ConfigRequest'
+          $ref: '#/definitions/worker_internal_handler.ConfigRequest'
       produces:
       - application/json
       responses:
         "200":
-          description: OK
+          description: Returns status:ok
           schema:
             additionalProperties: true
             type: object
         "400":
-          description: Bad Request
+          description: Bad Request - invalid JSON or missing URL field
           schema:
             type: string
-        "500":
-          description: Internal Server Error
-          schema:
-            type: string
-      summary: Update Configuration
+      security:
+      - BearerAuth: []
+      summary: Update Worker Configuration
       tags:
-      - Configuration
+      - Worker
+  /hit:
+    get:
+      description: Proxies an HTTP GET request to the configured target URL. Returns
+        503 if worker is not configured.
+      produces:
+      - '*/*'
+      responses:
+        "200":
+          description: Proxied response from target URL
+          schema:
+            type: string
+        "502":
+          description: Bad Gateway - failed to reach target URL
+          schema:
+            type: string
+        "503":
+          description: Service Unavailable - worker not configured
+          schema:
+            type: string
+      security:
+      - BearerAuth: []
+      summary: Proxy HTTP Request
+      tags:
+      - Worker
   /register:
     post:
       consumes:
@@ -84,7 +114,16 @@ paths:
           schema:
             additionalProperties: true
             type: object
+      security:
+      - BearerAuth: []
       summary: Register Agent
       tags:
       - Agent
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and the token (admin-secret or
+      agent-secret)
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

@@ -1,6 +1,11 @@
 basePath: /
 definitions:
-  internal_handler.ConfigRequest:
+  controller_internal_handler.ConfigRequest:
+    properties:
+      url:
+        type: string
+    type: object
+  worker_internal_handler.ConfigRequest:
     properties:
       url:
         type: string
@@ -21,6 +26,29 @@ info:
   version: "1.0"
 paths:
   /config:
+    get:
+      description: Get the latest configuration.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      security:
+      - BearerAuth: []
+      summary: Get Configuration
+      tags:
+      - Configuration
     post:
       consumes:
       - application/json
@@ -32,7 +60,7 @@ paths:
         name: config
         required: true
         schema:
-          $ref: '#/definitions/internal_handler.ConfigRequest'
+          $ref: '#/definitions/worker_internal_handler.ConfigRequest'
       produces:
       - application/json
       responses:
@@ -45,6 +73,8 @@ paths:
           description: Bad Request - invalid JSON or missing URL field
           schema:
             type: string
+      security:
+      - BearerAuth: []
       summary: Update Worker Configuration
       tags:
       - Worker
@@ -67,7 +97,33 @@ paths:
           description: Service Unavailable - worker not configured
           schema:
             type: string
+      security:
+      - BearerAuth: []
       summary: Proxy HTTP Request
       tags:
       - Worker
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Registers a new agent and returns its ID and polling information.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Register Agent
+      tags:
+      - Agent
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and the token
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

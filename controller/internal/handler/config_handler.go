@@ -32,6 +32,7 @@ type ConfigRequest struct {
 // @Success      200     {object}  map[string]interface{}
 // @Failure      400     {object}  string
 // @Failure      500     {object}  string
+// @Security     BearerAuth
 // @Router       /config [post]
 func (h *ConfigHandler) Update(c *fiber.Ctx) error {
 	var req ConfigRequest
@@ -68,6 +69,7 @@ func (h *ConfigHandler) Update(c *fiber.Ctx) error {
 // @Success      200  {object}  map[string]interface{}
 // @Failure      404  {object}  string
 // @Failure      500  {object}  string
+// @Security     BearerAuth
 // @Router       /config [get]
 func (h *ConfigHandler) Get(c *fiber.Ctx) error {
 	cfg, err := h.configs.GetLatest()

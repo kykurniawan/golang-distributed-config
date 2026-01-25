@@ -1,1 +1,4 @@
 *.db
+./controller/bin
+./worker/bin
+./agent/bin

@@ -26,6 +26,11 @@ const docTemplate = `{
     "paths": {
         "/config": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Get the latest configuration.",
                 "produces": [
                     "application/json"
@@ -57,7 +62,12 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Updates the configuration with a new URL.",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Updates the worker's target URL configuration. The worker will proxy requests to this URL.",
                 "consumes": [
                     "application/json"
                 ],
@@ -65,9 +75,9 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Configuration"
+                    "Worker"
                 ],
-                "summary": "Update Configuration",
+                "summary": "Update Worker Configuration",
                 "parameters": [
                     {
                         "description": "Configuration to update",
@@ -75,26 +85,57 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler.ConfigRequest"
+                            "$ref": "#/definitions/worker_internal_handler.ConfigRequest"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "OK",
+                        "description": "Returns status:ok",
                         "schema": {
                             "type": "object",
                             "additionalProperties": true
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Bad Request - invalid JSON or missing URL field",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/hit": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Proxies an HTTP GET request to the configured target URL. Returns 503 if worker is not configured.",
+                "produces": [
+                    "*/*"
+                ],
+                "tags": [
+                    "Worker"
+                ],
+                "summary": "Proxy HTTP Request",
+                "responses": {
+                    "200": {
+                        "description": "Proxied response from target URL",
                         "schema": {
                             "type": "string"
                         }
                     },
-                    "500": {
-                        "description": "Internal Server Error",
+                    "502": {
+                        "description": "Bad Gateway - failed to reach target URL",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable - worker not configured",
                         "schema": {
                             "type": "string"
                         }
@@ -104,6 +145,11 @@ const docTemplate = `{
         },
         "/register": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Registers a new agent and returns its ID and polling information.",
                 "consumes": [
                     "application/json"
@@ -128,13 +174,29 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "handler.ConfigRequest": {
+        "controller_internal_handler.ConfigRequest": {
             "type": "object",
             "properties": {
                 "url": {
                     "type": "string"
                 }
             }
+        },
+        "worker_internal_handler.ConfigRequest": {
+            "type": "object",
+            "properties": {
+                "url": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "description": "Type \"Bearer\" followed by a space and the token (admin-secret or agent-secret)",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
         }
     }
 }`

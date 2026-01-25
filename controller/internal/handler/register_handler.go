@@ -25,6 +25,7 @@ func NewRegisterHandler(agents *repository.AgentRepository) *RegisterHandler {
 // @Accept       json
 // @Produce      json
 // @Success      200  {object}  map[string]interface{}
+// @Security     BearerAuth
 // @Router       /register [post]
 func (h *RegisterHandler) Register(c *fiber.Ctx) error {
 	agent := &model.Agent{

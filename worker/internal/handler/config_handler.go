@@ -28,6 +28,7 @@ type ConfigRequest struct {
 // @Param        config  body      ConfigRequest  true  "Configuration to update"
 // @Success      200     {object}  map[string]interface{}  "Returns status:ok"
 // @Failure      400     {object}  string  "Bad Request - invalid JSON or missing URL field"
+// @Security     BearerAuth
 // @Router       /config [post]
 func (h *ConfigHandler) Update(c *fiber.Ctx) error {
 	var req ConfigRequest

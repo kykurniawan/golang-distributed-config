@@ -24,6 +24,7 @@ func NewHitHandler(config *state.Config) *HitHandler {
 // @Success      200     {string}  string  "Proxied response from target URL"
 // @Failure      502     {object}  string  "Bad Gateway - failed to reach target URL"
 // @Failure      503     {object}  string  "Service Unavailable - worker not configured"
+// @Security     BearerAuth
 // @Router       /hit [get]
 func (h *HitHandler) Hit(c *fiber.Ctx) error {
 	if h.config.IsEmpty() {

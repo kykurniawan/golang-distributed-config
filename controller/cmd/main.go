@@ -1,6 +1,7 @@
 package main
 
 import (
+	"distributed/controller/internal/config"
 	"distributed/controller/internal/database"
 	"distributed/controller/internal/handler"
 	"distributed/controller/internal/middleware"
@@ -10,8 +11,16 @@ import (
 	_ "distributed/controller/docs"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/joho/godotenv"
 	fiberSwagger "github.com/swaggo/fiber-swagger"
 )
+
+func init() {
+	// Load env from file if exists
+	if err := godotenv.Load(); err == nil {
+		log.Println("Loaded .env file")
+	}
+}
 
 // @title        Distributed Config Controller API
 // @version      1.0
@@ -27,9 +36,14 @@ import (
 
 // @host      localhost:8080
 // @BasePath  /
+
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Type "Bearer" followed by a space and the token (admin-secret or agent-secret)
 func main() {
 	db, err := database.Connect(database.DBConfig{
-		Path: "controller.db",
+		Path: config.DatabasePath,
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -45,8 +59,8 @@ func main() {
 		EnablePrintRoutes: true,
 	})
 
-	adminAuth := middleware.StaticAuth("admin-secret")
-	agentAuth := middleware.StaticAuth("agent-secret")
+	adminAuth := middleware.StaticAuth(config.AdminSecret)
+	agentAuth := middleware.StaticAuth(config.AgentSecret)
 
 	app.Post("/register", agentAuth, registerHandler.Register)
 	app.Post("/config", adminAuth, configHandler.Update)

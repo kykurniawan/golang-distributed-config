@@ -1,3 +1,4 @@
+name: controller
 services:
   controller:
     build:
@@ -9,6 +10,9 @@ services:
       - controller-data:/app/data
     environment:
       - TZ=Asia/Jakarta
+      - AGENT_SECRET=agent-secret
+      - ADMIN_SECRET=admin-secret
+      - DATABASE_PATH=controller.db
     networks:
       - app-network
     restart: unless-stopped

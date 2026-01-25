@@ -1,0 +1,20 @@
+@controllerUrl = http://localhost:8080
+@workerUrl = http://localhost:8081
+@agentSecret = agent-secret
+@adminSecret = admin-secret
+
+### Update Config (Controller Service)
+POST {{controllerUrl}}/config
+Content-Type: application/json
+Authorization: Bearer {{adminSecret}}
+
+{
+  "url": "https://jsonplaceholder.typicode.com/users"
+}
+
+### Get Config (Controller Service)
+GET {{controllerUrl}}/config
+Authorization: Bearer {{agentSecret}}
+
+### Hit Worker (Worker Service)
+GET {{workerUrl}}/hit

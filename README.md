@@ -74,4 +74,20 @@ The services communicate across Compose files using a dedicated external bridge 
 
 If you encounter a "network not found" error, ensure you have run `make setup` or `make up`. The services are configured with `external: true` for the network, meaning they expect the network to exist before they start.
 
-Would you like me to add a **custom build target** to the Makefile so you can rebuild specific images without restarting the whole stack?
+## Available Environment Variables
+
+### Controller
+
+| Variable | Description | Example |
+| -------- | ----------- | ------- |
+| `AGENT_SECRET` | Agent secret used for authentication | `agent-secret` |
+| `ADMIN_SECRET` | Admin secret used for authentication | `admin-secret` |
+| `DATABASE_PATH` | Path to the SQLite database | `controller.db` |
+
+### Agent
+
+| Variable | Description | Example |
+| -------- | ----------- | ------- |
+| `CONTROLLER_URL` | Controller URL | `http://controller:8080` |
+| `WORKER_URL` | Worker URL | `http://worker:8081` |
+| `AGENT_SECRET` | Agent secret used for authentication | `agent-secret` |

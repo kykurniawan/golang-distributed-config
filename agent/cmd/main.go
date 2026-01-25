@@ -2,24 +2,34 @@ package main
 
 import (
 	"log"
-	"os"
 	"time"
 
+	"distributed/agent/internal/config"
 	"distributed/agent/internal/controller"
 	"distributed/agent/internal/poller"
 	"distributed/agent/internal/state"
 	"distributed/agent/internal/worker"
+
+	"github.com/joho/godotenv"
 )
 
-func main() {
-	controllerURL := os.Getenv("CONTROLLER_URL")
-	workerURL := os.Getenv("WORKER_URL")
+func init() {
+	// Load env from file if exists
+	if err := godotenv.Load(); err == nil {
+		log.Println("Loaded .env file")
+	}
+}
 
-	if controllerURL == "" || workerURL == "" {
-		log.Fatal("CONTROLLER_URL and WORKER_URL are required")
+func main() {
+	controllerURL := config.ControllerURL
+	workerURL := config.WorkerURL
+	agentSecret := config.AgentSecret
+
+	if controllerURL == "" || workerURL == "" || agentSecret == "" {
+		log.Fatal("CONTROLLER_URL, WORKER_URL, and AGENT_SECRET are required")
 	}
 
-	controllerClient := controller.New(controllerURL, "agent-secret")
+	controllerClient := controller.New(controllerURL, config.AgentSecret)
 	workerClient := worker.New(workerURL)
 
 	cache := &state.ConfigCache{}
